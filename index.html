@@ -1,0 +1,1800 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+							<style>
+								body {
+									background-color: white; /* Ensure the iframe has a white background */
+								}
+
+								
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Malgun Gothic', sans-serif;
+    background: #1a1a2e;
+    color: #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  h1 {
+    color: #f4a261;
+    text-shadow: 0 0 10px rgba(244,162,97,0.5);
+    margin-bottom: 5px;
+  }
+  .subtitle {
+    color: #aaa;
+    margin-bottom: 20px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .container {
+    display: flex;
+    gap: 20px;
+    max-width: 1350px;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    flex: 1;
+    min-width: 480px;
+    max-width: 780px;
+  }
+  .map-panel, .graph-panel {
+    background: #16213e;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  #mapCanvas {
+    width: 100%;
+    border-radius: 8px;
+    display: block;
+    background: #000;
+    image-rendering: pixelated;
+    cursor: grab;
+  }
+  #mapCanvas.dragging { cursor: grabbing; }
+  #graphCanvas {
+    width: 100%;
+    border-radius: 8px;
+    display: block;
+    background: #0f1626;
+  }
+  .zoom-controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .zoom-controls button {
+    width: auto;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .zoom-hint {
+    text-align: center;
+    font-size: 11px;
+    color: #888;
+    margin-top: 6px;
+  }
+  .graph-title {
+    font-size: 14px;
+    color: #f4a261;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .control-panel {
+    background: #16213e;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    width: 320px;
+  }
+  .control-group {
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    color: #f4a261;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .year-inputs {
+    display: flex;
+    gap: 10px;
+  }
+  select, input[type="number"] {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: #0f1626;
+    color: #fff;
+    font-size: 14px;
+  }
+  input[type="range"] {
+    width: 100%;
+    margin: 10px 0;
+  }
+  button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #e76f51, #f4a261);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  button:hover { transform: scale(1.03); }
+  .year-display {
+    text-align: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: #f4a261;
+    margin: 15px 0;
+  }
+  .stats {
+    background: #0f1626;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .stat-label { color: #aaa; }
+  .stat-value {
+    font-weight: bold;
+    color: #f4a261;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 20px;
+    background: #333;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e9c46a, #e76f51);
+    transition: width 0.5s;
+    border-radius: 10px;
+  }
+  .legend {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 15px;
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .info-box {
+    margin-top: 15px;
+    padding: 12px;
+    background: rgba(244,162,97,0.1);
+    border-left: 3px solid #f4a261;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #ccc;
+    line-height: 1.5;
+  }
+  .note {
+    text-align: center;
+    font-size: 12px;
+    color: #777;
+    margin-top: 15px;
+    max-width: 900px;
+  }
+  .region-tag {
+    display: inline-block;
+    background: rgba(231,111,81,0.2);
+    color: #f4a261;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    margin-left: 6px;
+  }
+  .zoom-level-display {
+    text-align: center;
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 4px;
+  }
+
+
+							</style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>아시아 건조지대 사막화 시뮬레이션</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Malgun Gothic', sans-serif;
+    background: #1a1a2e;
+    color: #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  h1 {
+    color: #f4a261;
+    text-shadow: 0 0 10px rgba(244,162,97,0.5);
+    margin-bottom: 5px;
+  }
+  .subtitle {
+    color: #aaa;
+    margin-bottom: 20px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .container {
+    display: flex;
+    gap: 20px;
+    max-width: 1350px;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    flex: 1;
+    min-width: 480px;
+    max-width: 780px;
+  }
+  .map-panel, .graph-panel {
+    background: #16213e;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  #mapCanvas {
+    width: 100%;
+    border-radius: 8px;
+    display: block;
+    background: #000;
+    image-rendering: pixelated;
+    cursor: grab;
+  }
+  #mapCanvas.dragging { cursor: grabbing; }
+  #graphCanvas {
+    width: 100%;
+    border-radius: 8px;
+    display: block;
+    background: #0f1626;
+  }
+  .zoom-controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .zoom-controls button {
+    width: auto;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .zoom-hint {
+    text-align: center;
+    font-size: 11px;
+    color: #888;
+    margin-top: 6px;
+  }
+  .graph-title {
+    font-size: 14px;
+    color: #f4a261;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .control-panel {
+    background: #16213e;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    width: 320px;
+  }
+  .control-group {
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    color: #f4a261;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .year-inputs {
+    display: flex;
+    gap: 10px;
+  }
+  select, input[type="number"] {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: #0f1626;
+    color: #fff;
+    font-size: 14px;
+  }
+  input[type="range"] {
+    width: 100%;
+    margin: 10px 0;
+  }
+  button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #e76f51, #f4a261);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  button:hover { transform: scale(1.03); }
+  .year-display {
+    text-align: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: #f4a261;
+    margin: 15px 0;
+  }
+  .stats {
+    background: #0f1626;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .stat-label { color: #aaa; }
+  .stat-value {
+    font-weight: bold;
+    color: #f4a261;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 20px;
+    background: #333;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e9c46a, #e76f51);
+    transition: width 0.5s;
+    border-radius: 10px;
+  }
+  .legend {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 15px;
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .info-box {
+    margin-top: 15px;
+    padding: 12px;
+    background: rgba(244,162,97,0.1);
+    border-left: 3px solid #f4a261;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #ccc;
+    line-height: 1.5;
+  }
+  .note {
+    text-align: center;
+    font-size: 12px;
+    color: #777;
+    margin-top: 15px;
+    max-width: 900px;
+  }
+  .region-tag {
+    display: inline-block;
+    background: rgba(231,111,81,0.2);
+    color: #f4a261;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    margin-left: 6px;
+  }
+  .zoom-level-display {
+    text-align: center;
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🌏 아시아 건조지대 사막화 시뮬레이션</h1>
+<div class="subtitle">몽골고원 · 고비사막 · 황토고원 · 중앙아시아 건조지역 근사 시각화</div>
+
+<div class="container">
+  <div class="left-col">
+    <div class="map-panel">
+      <canvas id="mapCanvas" width="640" height="480"></canvas>
+      <div class="zoom-controls">
+        <button id="zoomInBtn">🔍+ 확대</button>
+        <button id="zoomOutBtn">🔍- 축소</button>
+        <button id="zoomReset">전체보기</button>
+      </div>
+      <div class="zoom-hint">마우스 휠: 확대/축소 · 드래그: 이동</div>
+      <div class="zoom-level-display" id="zoomLevelDisplay">배율: 1.0x</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-color" style="background:#2d6a4f;"></div>초원/스텝</div>
+        <div class="legend-item"><div class="legend-color" style="background:#7d9463;"></div>반건조 초지</div>
+        <div class="legend-item"><div class="legend-color" style="background:#a68a5b;"></div>퇴화지대</div>
+        <div class="legend-item"><div class="legend-color" style="background:#c9a66b;"></div>사막화 진행</div>
+        <div class="legend-item"><div class="legend-color" style="background:#e0c99a;"></div>완전 사막화</div>
+      </div>
+    </div>
+
+    <div class="graph-panel">
+      <div class="graph-title">📈 연도별 사막화 진행률 추이</div>
+      <canvas id="graphCanvas" width="740" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="control-panel">
+    <div class="control-group">
+      <label>대상 지역 <span class="region-tag" id="regionTag">전체</span></label>
+      <select id="regionSelect">
+        <option value="all">전체 (몽골~황토고원)</option>
+        <option value="mongolia">몽골 고원 / 고비 인근</option>
+        <option value="loess">중국 황토고원 / 내몽골</option>
+        <option value="central">중앙아시아 (카자흐스탄 등)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>연도 범위 설정</label>
+      <div class="year-inputs">
+        <input type="number" id="startYear" value="1975" min="1950" max="2100">
+        <input type="number" id="endYear" value="2024" min="1950" max="2100">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label>시점 이동</label>
+      <input type="range" id="yearSlider" min="1975" max="2024" value="1975">
+      <div class="year-display" id="yearDisplay">1975</div>
+    </div>
+
+    <button id="playBtn">▶ 애니메이션 재생</button>
+
+    <div class="stats">
+      <div class="stat-row">
+        <span class="stat-label">사막화 진행률</span>
+        <span class="stat-value" id="desertPercent">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="stat-row" style="margin-top:15px;">
+        <span class="stat-label">기준연도 대비 확장</span>
+        <span class="stat-value" id="expandRate">0%</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">추정 사막화 면적</span>
+        <span class="stat-value" id="areaEstimate">0 만km²</span>
+      </div>
+    </div>
+
+    <div class="info-box" id="infoBox">
+      1975년: 기준선 데이터입니다.
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  ※ 본 시뮬레이션은 몽골·중국 사막화 관련 공개 연구(UNCCD, 중국 국가임업초원국 사막화 모니터링 자료 등)의
+  일반적 추세를 참고한 절차적 근사 모델이며, 실제 위성 데이터가 아닙니다. 격자는 140x110 해상도로 세분화되어 있습니다.
+</div>
+
+<script>
+const canvas = document.getElementById('mapCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const graphCanvas = document.getElementById('graphCanvas');
+const gctx = graphCanvas.getContext('2d');
+const GW = graphCanvas.width, GH = graphCanvas.height;
+
+const startYearInput = document.getElementById('startYear');
+const endYearInput = document.getElementById('endYear');
+const yearSlider = document.getElementById('yearSlider');
+const yearDisplay = document.getElementById('yearDisplay');
+const playBtn = document.getElementById('playBtn');
+const desertPercent = document.getElementById('desertPercent');
+const progressBar = document.getElementById('progressBar');
+const expandRate = document.getElementById('expandRate');
+const areaEstimate = document.getElementById('areaEstimate');
+const infoBox = document.getElementById('infoBox');
+const regionSelect = document.getElementById('regionSelect');
+const regionTag = document.getElementById('regionTag');
+const zoomLevelDisplay = document.getElementById('zoomLevelDisplay');
+
+// ===== 고해상도 격자 =====
+const COLS = 140, ROWS = 110;
+
+function seededRandom(seed) {
+  let s = seed;
+  return function() {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+}
+const rand = seededRandom(777);
+
+function generateBaseNoise(cols, rows) {
+  let grid = [];
+  for (let y = 0; y < rows; y++) {
+    grid.push([]);
+    for (let x = 0; x < cols; x++) {
+      grid[y].push(rand());
+    }
+  }
+  return grid;
+}
+
+function smoothNoise(grid, cols, rows, iterations) {
+  let g = grid;
+  for (let i = 0; i < iterations; i++) {
+    let newGrid = [];
+    for (let y = 0; y < rows; y++) {
+      newGrid.push([]);
+      for (let x = 0; x < cols; x++) {
+        let sum = 0, count = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            let ny = y + dy, nx = x + dx;
+            if (ny >= 0 && ny < rows && nx >= 0 && nx < cols) {
+              sum += g[ny][nx];
+              count++;
+            }
+          }
+        }
+        newGrid[y].push(sum / count);
+      }
+    }
+    g = newGrid;
+  }
+  return g;
+}
+
+function multiOctaveNoise(cols, rows) {
+  let base1 = smoothNoise(generateBaseNoise(cols, rows), cols, rows, 4);
+  let base2 = smoothNoise(generateBaseNoise(cols, rows), cols, rows, 1);
+  let base3 = generateBaseNoise(cols, rows);
+  let result = [];
+  for (let y = 0; y < rows; y++) {
+    result.push([]);
+    for (let x = 0; x < cols; x++) {
+      let v = base1[y][x] * 0.55 + base2[y][x] * 0.30 + base3[y][x] * 0.15;
+      result[y].push(v);
+    }
+  }
+  return result;
+}
+
+let noiseMap = multiOctaveNoise(COLS, ROWS);
+let riverMask = generateRiverLikeMask();
+let mountainMask = generateMountainMask();
+
+function generateRiverLikeMask() {
+  let mask = [];
+  for (let y = 0; y < ROWS; y++) {
+    mask.push(new Array(COLS).fill(0));
+  }
+  const riverCount = 4;
+  for (let r = 0; r < riverCount; r++) {
+    let x = Math.floor(rand() * COLS);
+    let width = 2 + rand() * 3;
+    for (let y = 0; y < ROWS; y++) {
+      x += (rand() - 0.5) * 6;
+      x = Math.max(0, Math.min(COLS - 1, x));
+      for (let dx = -width; dx <= width; dx++) {
+        let nx = Math.round(x + dx);
+        if (nx >= 0 && nx < COLS) {
+          let strength = 1 - Math.abs(dx) / width;
+          mask[y][nx] = Math.max(mask[y][nx], strength);
+        }
+      }
+    }
+  }
+  return mask;
+}
+
+function generateMountainMask() {
+  let mask = generateBaseNoise(COLS, ROWS);
+  mask = smoothNoise(mask, COLS, ROWS, 5);
+  return mask;
+}
+
+function regionGradient(x, y) {
+  let xr = x / COLS;
+  let yr = y / ROWS;
+  let baseDryness = 0.35 + Math.abs(xr - 0.5) * 0.25 + (1 - yr) * 0.15;
+  return baseDryness;
+}
+
+let baselineDesert = [];
+for (let y = 0; y < ROWS; y++) {
+  baselineDesert.push([]);
+  for (let x = 0; x < COLS; x++) {
+    let grad = regionGradient(x, y);
+    let n = noiseMap[y][x];
+    let riverResist = riverMask[y][x] * 0.35;
+    let mountainResist = mountainMask[y][x] > 0.6 ? (mountainMask[y][x] - 0.6) * 0.5 : 0;
+    let base = grad * 0.6 + n * 0.4 - riverResist - mountainResist;
+    baselineDesert[y].push(Math.max(0, Math.min(1, base * 0.5)));
+  }
+}
+
+function desertificationFactor(year, region) {
+  let t = year - 1975;
+  let factor;
+
+  if (region === 'central') {
+    if (year <= 1991) {
+      factor = (t / 16) * 0.4;
+    } else if (year <= 2005) {
+      let t2 = (year - 1991) / 14;
+      factor = 0.4 + t2 * 0.7;
+    } else {
+      let t3 = (year - 2005) / 30;
+      factor = 1.1 + t3 * 0.3;
+    }
+  } else if (region === 'loess' || region === 'mongolia') {
+    if (year <= 2000) {
+      factor = (t / 25) * 1.0;
+    } else if (year <= 2015) {
+      let t2 = (year - 2000) / 15;
+      factor = 1.0 - t2 * 0.3;
+    } else {
+      let t3 = (year - 2015) / 20;
+      factor = 0.7 + t3 * 0.35;
+    }
+  } else {
+    if (year <= 1991) {
+      factor = (t / 16) * 0.45;
+    } else if (year <= 2010) {
+      let t2 = (year - 1991) / 19;
+      factor = 0.45 + t2 * 0.55;
+    } else {
+      let t3 = (year - 2010) / 25;
+      factor = 1.0 + t3 * 0.35;
+    }
+  }
+  return Math.max(0, Math.min(1.6, factor));
+}
+
+function getRegionWeight(x, y, region) {
+  let xr = x / COLS, yr = y / ROWS;
+  if (region === 'all') return 1;
+  if (region === 'mongolia') {
+    return (yr < 0.55 && xr < 0.65) ? 1 : 0.15;
+  }
+  if (region === 'loess') {
+    return (xr > 0.55) ? 1 : 0.15;
+  }
+  if (region === 'central') {
+    return (xr < 0.4) ? 1 : 0.15;
+  }
+  return 1;
+}
+
+function getDesertValue(x, y, year, region) {
+  let f = desertificationFactor(year, region);
+  let weight = getRegionWeight(x, y, region);
+  let base = baselineDesert[y][x];
+  let noiseFactor = noiseMap[y][x];
+  let value = base + f * weight * (0.28 + noiseFactor * 0.45);
+  return Math.max(0, Math.min(1, value));
+}
+
+function colorForValue(v) {
+  const stops = [
+    {p:0,    c:[45,106,79]},
+    {p:0.28, c:[125,148,99]},
+    {p:0.55, c:[166,138,91]},
+    {p:0.8,  c:[201,166,107]},
+    {p:1,    c:[224,201,154]}
+  ];
+  for (let i = 0; i < stops.length - 1; i++) {
+    if (v >= stops[i].p && v <= stops[i+1].p) {
+      let ratio = (v - stops[i].p) / (stops[i+1].p - stops[i].p);
+      let c1 = stops[i].c, c2 = stops[i+1].c;
+      let r = Math.round(c1[0] + (c2[0]-c1[0])*ratio);
+      let g = Math.round(c1[1] + (c2[1]-c1[1])*ratio);
+      let b = Math.round(c1[2] + (c2[2]-c1[2])*ratio);
+      return `rgb(${r},${g},${b})`;
+    }
+  }
+  return 'rgb(224,201,154)';
+}
+
+// ===== 확대/축소 + 팬 (뷰포트를 실수 좌표로 관리) =====
+let viewX = 0, viewY = 0;        // 뷰포트 좌상단 (격자 좌표, 실수)
+let viewW = COLS, viewH = ROWS;  // 뷰포트 너비/높이 (격자 좌표, 실수)
+const MIN_VIEW = 8;   // 최대 확대 시 최소 뷰 크기
+const MAX_VIEW = COLS; // 최대 축소 시 뷰 크기(전체)
+
+function clampViewport() {
+  viewW = Math.max(MIN_VIEW, Math.min(MAX_VIEW, viewW));
+  viewH = viewW * (ROWS / COLS); // 비율 유지
+  if (viewX < 0) viewX = 0;
+  if (viewY < 0) viewY = 0;
+  if (viewX + viewW > COLS) viewX = COLS - viewW;
+  if (viewY + viewH > ROWS) viewY = ROWS - viewH;
+}
+
+function zoomAt(factor, centerGx, centerGy) {
+  // centerGx, centerGy: 확대 중심이 되는 격자 좌표
+  let newViewW = viewW / factor;
+  newViewW = Math.max(MIN_VIEW, Math.min(MAX_VIEW, newViewW));
+  let newViewH = newViewW * (ROWS / COLS);
+
+  // 중심 기준 비율 유지하며 새 좌상단 계산
+  let ratioX = (centerGx - viewX) / viewW;
+  let ratioY = (centerGy - viewY) / viewH;
+
+  viewW = newViewW;
+  viewH = newViewH;
+  viewX = centerGx - ratioX * viewW;
+  viewY = centerGy - ratioY * viewH;
+
+  clampViewport();
+  updateZoomDisplay();
+  render(currentYear());
+}
+
+function updateZoomDisplay() {
+  let zoomFactor = (COLS / viewW).toFixed(1);
+  zoomLevelDisplay.textContent = `배율: ${zoomFactor}x`;
+}
+
+function screenToGrid(px, py) {
+  let gx = viewX + (px / W) * viewW;
+  let gy = viewY + (py / H) * viewH;
+  return { gx, gy };
+}
+
+// 마우스 휠 줌
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * (W / rect.width);
+  const py = (e.clientY - rect.top) * (H / rect.height);
+  const { gx, gy } = screenToGrid(px, py);
+  const factor = e.deltaY < 0 ? 1.2 : 1/1.2;
+  zoomAt(factor, gx, gy);
+}, { passive: false });
+
+// 드래그 팬
+let isDragging = false;
+let dragStart = { x: 0, y: 0 };
+let viewStart = { x: 0, y: 0 };
+
+canvas.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  canvas.classList.add('dragging');
+  const rect = canvas.getBoundingClientRect();
+  dragStart.x = (e.clientX - rect.left) * (W / rect.width);
+  dragStart.y = (e.clientY - rect.top) * (H / rect.height);
+  viewStart.x = viewX;
+  viewStart.y = viewY;
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * (W / rect.width);
+  const py = (e.clientY - rect.top) * (H / rect.height);
+  const dx = (px - dragStart.x) / W * viewW;
+  const dy = (py - dragStart.y) / H * viewH;
+  viewX = viewStart.x - dx;
+  viewY = viewStart.y - dy;
+  clampViewport();
+  render(currentYear());
+});
+
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+  canvas.classList.remove('dragging');
+});
+
+// 버튼 줌
+document.getElementById('zoomInBtn').addEventListener('click', () => {
+  zoomAt(1.5, viewX + viewW/2, viewY + viewH/2);
+});
+document.getElementById('zoomOutBtn').addEventListener('click', () => {
+  zoomAt(1/1.5, viewX + viewW/2, viewY + viewH/2);
+});
+document.getElementById('zoomReset').addEventListener('click', () => {
+  viewX = 0; viewY = 0; viewW = COLS; viewH = ROWS;
+  updateZoomDisplay();
+  render(currentYear());
+});
+
+function currentYear() { return parseInt(yearSlider.value); }
+
+function drawMap(year) {
+  const region = regionSelect.value;
+  ctx.clearRect(0, 0, W, H);
+
+  const gx0 = Math.floor(viewX), gx1 = Math.ceil(viewX + viewW);
+  const gy0 = Math.floor(viewY), gy1 = Math.ceil(viewY + viewH);
+
+  const cellW = W / viewW;
+  const cellH = H / viewH;
+
+  for (let y = Math.max(0,gy0); y < Math.min(ROWS,gy1); y++) {
+    for (let x = Math.max(0,gx0); x < Math.min(COLS,gx1); x++) {
+      let v = getDesertValue(x, y, year, region);
+      ctx.fillStyle = colorForValue(v);
+      let dx = (x - viewX) * cellW;
+      let dy = (y - viewY) * cellH;
+      ctx.fillRect(dx, dy, cellW + 0.8, cellH + 0.8);
+    }
+  }
+
+  // 하천 하이라이트
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  for (let y = Math.max(0,gy0); y < Math.min(ROWS,gy1); y++) {
+    for (let x = Math.max(0,gx0); x < Math.min(COLS,gx1); x++) {
+      if (riverMask[y][x] > 0.55) {
+        ctx.fillStyle = '#5aa9c9';
+        let dx = (x - viewX) * cellW;
+        let dy = (y - viewY) * cellH;
+        ctx.fillRect(dx, dy, cellW + 0.8, cellH + 0.8);
+      }
+    }
+  }
+  ctx.restore();
+
+  // 텍스처 노이즈 (배율이 낮을 때만 - 확대시엔 생략해 더 선명하게)
+  if (viewW > COLS * 0.4) {
+    ctx.save();
+    ctx.globalAlpha = 0.05;
+    for (let i = 0; i < 900; i++) {
+      let px = Math.random() * W;
+      let py = Math.random() * H;
+      ctx.fillStyle = Math.random() > 0.5 ? '#fff' : '#000';
+      ctx.fillRect(px, py, 1.2, 1.2);
+    }
+    ctx.restore();
+  }
+
+  // 라벨 (전체 보기일 때만)
+  if (viewW > COLS * 0.9) {
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('중앙아시아', 10, 20);
+    ctx.fillText('몽골 고원', W/2 - 30, 20);
+    ctx.fillText('황토고원 / 내몽골', W - 130, 20);
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText(year, W - 90, H - 20);
+}
+
+let baselineAvg = null;
+let historyData = []; // { year, percent }
+
+function computeAverage(year, region) {
+  const region_ = region || regionSelect.value;
+  let sum = 0, count = 0;
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      let weight = getRegionWeight(x, y, region_);
+      if (weight > 0.5) {
+        sum += getDesertValue(x, y, year, region_);
+        count++;
+      }
+    }
+  }
+  return count > 0 ? sum / count : 0;
+}
+
+function regionAreaTotal(region) {
+  if (region === 'mongolia') return 1560000;
+  if (region === 'loess') return 640000;
+  if (region === 'central') return 2000000;
+  return 4200000;
+}
+
+function buildHistory() {
+  const region = regionSelect.value;
+  const sy = parseInt(startYearInput.value);
+  const ey = parseInt(endYearInput.value);
+  historyData = [];
+  for (let y = sy; y <= ey; y++) {
+    historyData.push({ year: y, percent: computeAverage(y, region) * 100 });
+  }
+}
+
+function drawGraph(year) {
+  gctx.clearRect(0, 0, GW, GH);
+
+  if (historyData.length === 0) return;
+
+  const padL = 45, padR = 20, padT = 15, padB = 30;
+  const plotW = GW - padL - padR;
+  const plotH = GH - padT - padB;
+
+  const sy = historyData[0].year;
+  const ey = historyData[historyData.length - 1].year;
+
+  let maxVal = Math.max(...historyData.map(d => d.percent), 10);
+  maxVal = Math.ceil(maxVal / 10) * 10;
+  if (maxVal < 20) maxVal = 20;
+
+  // 배경 격자선
+  gctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  gctx.fillStyle = 'rgba(255,255,255,0.4)';
+  gctx.font = '10px sans-serif';
+  const gridLines = 5;
+  for (let i = 0; i <= gridLines; i++) {
+    let val = (maxVal / gridLines) * i;
+    let py = padT + plotH - (val / maxVal) * plotH;
+    gctx.beginPath();
+    gctx.moveTo(padL, py);
+    gctx.lineTo(GW - padR, py);
+    gctx.stroke();
+    gctx.fillText(val.toFixed(0) + '%', 5, py + 3);
+  }
+
+  // x축 연도 라벨 (5~10개 정도만)
+  const yearSpan = ey - sy;
+  const step = Math.max(1, Math.ceil(yearSpan / 8));
+  for (let y = sy; y <= ey; y += step) {
+    let px = padL + ((y - sy) / (ey - sy || 1)) * plotW;
+    gctx.fillText(y, px - 10, GH - 10);
+  }
+
+  // 데이터 라인
+  gctx.beginPath();
+  gctx.strokeStyle = '#f4a261';
+  gctx.lineWidth = 2.5;
+  historyData.forEach((d, i) => {
+    let px = padL + ((d.year - sy) / (ey - sy || 1)) * plotW;
+    let py = padT + plotH - (d.percent / maxVal) * plotH;
+    if (i === 0) gctx.moveTo(px, py);
+    else gctx.lineTo(px, py);
+  });
+  gctx.stroke();
+
+  // 영역 채우기
+  gctx.lineTo(padL + plotW, padT + plotH);
+  gctx.lineTo(padL, padT + plotH);
+  gctx.closePath();
+  gctx.fillStyle = 'rgba(244,162,97,0.15)';
+  gctx.fill();
+
+  // 현재 연도 위치 표시
+  let curPx = padL + ((year - sy) / (ey - sy || 1)) * plotW;
+  gctx.beginPath();
+  gctx.strokeStyle = '#e76f51';
+  gctx.lineWidth = 1.5;
+  gctx.setLineDash([4,3]);
+  gctx.moveTo(curPx, padT);
+  gctx.lineTo(curPx, padT + plotH);
+  gctx.stroke();
+  gctx.setLineDash([]);
+
+  // 현재 지점 포인트
+  const curData = historyData.find(d => d.year === year);
+  if (curData) {
+    let py = padT + plotH - (curData.percent / maxVal) * plotH;
+    gctx.beginPath();
+    gctx.fillStyle = '#e76f51';
+    gctx.arc(curPx, py, 5, 0, Math.PI * 2);
+    gctx.fill();
+    gctx.strokeStyle = '#fff';
+    gctx.lineWidth = 1.5;
+    gctx.stroke();
+
+    gctx.fillStyle = '#fff';
+    gctx.font = 'bold 12px sans-serif';
+    gctx.fillText(curData.percent.toFixed(1) + '%', curPx + 8, py - 8);
+  }
+}
+
+function updateStats(year) {
+  const region = regionSelect.value;
+  let avg = computeAverage(year, region);
+  if (baselineAvg === null) {
+    baselineAvg = computeAverage(parseInt(startYearInput.value), region);
+  }
+  let percent = (avg * 100).toFixed(1);
+  let growth = baselineAvg > 0 ? (((avg - baselineAvg) / baselineAvg) * 100) : 0;
+
+  const totalArea = regionAreaTotal(region);
+  let estimatedArea = (avg * totalArea / 10000).toFixed(1);
+
+  desertPercent.textContent = percent + '%';
+  progressBar.style.width = percent + '%';
+  expandRate.textContent = (growth >= 0 ? '+' : '') + growth.toFixed(1) + '%';
+  expandRate.style.color = growth > 0 ? '#e76f51' : '#74c69d';
+  areaEstimate.textContent = estimatedArea + ' 만km²';
+
+  let info = '';
+  if (region === 'central') {
+    if (year <= 1991) info = `${year}년: 소련 체제하 관개농업 확대기. 아랄해 유역 수자원 스트레스가 서서히 누적되고 있습니다.`;
+    else if (year <= 2005) info = `${year}년: 소련 붕괴 이후 관개시스템 관리 붕괴, 아랄해 급속 축소와 주변 사막화가 심화되었습니다.`;
+    else info = `${year}년: 기후변화로 인한 가뭄 빈발과 과도한 방목으로 사막화가 지속되고 있습니다.`;
+  } else if (region === 'loess' || region === 'mongolia') {
+    if (year <= 2000) info = `${year}년: 급격한 인구증가와 과잉방목·개간으로 토양 침식과 사막화가 확대되었습니다.`;
+    else if (year <= 2015) info = `${year}년: 중국의 '삼북방호림(녹색장성)' 조림 사업으로 일부 지역 사막화가 완화되었습니다.`;
+    else info = `${year}년: 조림 효과가 있으나 기후변화로 인한 가뭄 빈발로 재사막화 압력이 커지고 있습니다.`;
+  } else {
+    if (year <= 1991) info = `${year}년: 아시아 건조지대 전반에서 방목 확대와 개간이 서서히 진행 중입니다.`;
+    else if (year <= 2010) info = `${year}년: 구소련 붕괴 및 중국 개간 확대로 사막화가 가속화된 시기입니다.`;
+    else info = `${year}년: 조림사업 등 복원 노력과 기후변화 악화가 동시에 작용하는 시기입니다.`;
+  }
+  infoBox.textContent = info;
+}
+
+function render(year) {
+  drawMap(year);
+  updateStats(year);
+  drawGraph(year);
+}
+
+function refreshRange() {
+  let sy = parseInt(startYearInput.value);
+  let ey = parseInt(endYearInput.value);
+  if (sy >= ey) { ey = sy + 1; endYearInput.value = ey; }
+  yearSlider.min = sy;
+  yearSlider.max = ey;
+  yearSlider.value = sy;
+  yearDisplay.textContent = sy;
+  baselineAvg = null;
+  buildHistory();
+  render(sy);
+}
+
+startYearInput.addEventListener('change', refreshRange);
+endYearInput.addEventListener('change', refreshRange);
+
+yearSlider.addEventListener('input', () => {
+  let year = parseInt(yearSlider.value);
+  yearDisplay.textContent = year;
+  render(year);
+});
+
+regionSelect.addEventListener('change', () => {
+  const labels = {
+    all: '전체',
+    mongolia: '몽골고원',
+    loess: '황토고원',
+    central: '중앙아시아'
+  };
+  regionTag.textContent = labels[regionSelect.value];
+  baselineAvg = null;
+  buildHistory();
+  render(currentYear());
+});
+
+let playing = false;
+let playInterval = null;
+
+playBtn.addEventListener('click', () => {
+  if (playing) {
+    clearInterval(playInterval);
+    playing = false;
+    playBtn.textContent = '▶ 애니메이션 재생';
+    return;
+  }
+  playing = true;
+  playBtn.textContent = '⏸ 일시정지';
+  let year = parseInt(startYearInput.value);
+  yearSlider.value = year;
+  playInterval = setInterval(() => {
+    year++;
+    if (year > parseInt(endYearInput.value)) {
+      clearInterval(playInterval);
+      playing = false;
+      playBtn.textContent = '▶ 애니메이션 재생';
+      return;
+    }
+    yearSlider.value = year;
+    yearDisplay.textContent = year;
+    render(year);
+  }, 150);
+});
+
+// 초기화
+updateZoomDisplay();
+refreshRange();
+</script>
+
+</body>
+</html>
+
+
+
+							<script>
+                            	
+const canvas = document.getElementById('mapCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const graphCanvas = document.getElementById('graphCanvas');
+const gctx = graphCanvas.getContext('2d');
+const GW = graphCanvas.width, GH = graphCanvas.height;
+
+const startYearInput = document.getElementById('startYear');
+const endYearInput = document.getElementById('endYear');
+const yearSlider = document.getElementById('yearSlider');
+const yearDisplay = document.getElementById('yearDisplay');
+const playBtn = document.getElementById('playBtn');
+const desertPercent = document.getElementById('desertPercent');
+const progressBar = document.getElementById('progressBar');
+const expandRate = document.getElementById('expandRate');
+const areaEstimate = document.getElementById('areaEstimate');
+const infoBox = document.getElementById('infoBox');
+const regionSelect = document.getElementById('regionSelect');
+const regionTag = document.getElementById('regionTag');
+const zoomLevelDisplay = document.getElementById('zoomLevelDisplay');
+
+// ===== 고해상도 격자 =====
+const COLS = 140, ROWS = 110;
+
+function seededRandom(seed) {
+  let s = seed;
+  return function() {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+}
+const rand = seededRandom(777);
+
+function generateBaseNoise(cols, rows) {
+  let grid = [];
+  for (let y = 0; y < rows; y++) {
+    grid.push([]);
+    for (let x = 0; x < cols; x++) {
+      grid[y].push(rand());
+    }
+  }
+  return grid;
+}
+
+function smoothNoise(grid, cols, rows, iterations) {
+  let g = grid;
+  for (let i = 0; i < iterations; i++) {
+    let newGrid = [];
+    for (let y = 0; y < rows; y++) {
+      newGrid.push([]);
+      for (let x = 0; x < cols; x++) {
+        let sum = 0, count = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            let ny = y + dy, nx = x + dx;
+            if (ny >= 0 && ny < rows && nx >= 0 && nx < cols) {
+              sum += g[ny][nx];
+              count++;
+            }
+          }
+        }
+        newGrid[y].push(sum / count);
+      }
+    }
+    g = newGrid;
+  }
+  return g;
+}
+
+function multiOctaveNoise(cols, rows) {
+  let base1 = smoothNoise(generateBaseNoise(cols, rows), cols, rows, 4);
+  let base2 = smoothNoise(generateBaseNoise(cols, rows), cols, rows, 1);
+  let base3 = generateBaseNoise(cols, rows);
+  let result = [];
+  for (let y = 0; y < rows; y++) {
+    result.push([]);
+    for (let x = 0; x < cols; x++) {
+      let v = base1[y][x] * 0.55 + base2[y][x] * 0.30 + base3[y][x] * 0.15;
+      result[y].push(v);
+    }
+  }
+  return result;
+}
+
+let noiseMap = multiOctaveNoise(COLS, ROWS);
+let riverMask = generateRiverLikeMask();
+let mountainMask = generateMountainMask();
+
+function generateRiverLikeMask() {
+  let mask = [];
+  for (let y = 0; y < ROWS; y++) {
+    mask.push(new Array(COLS).fill(0));
+  }
+  const riverCount = 4;
+  for (let r = 0; r < riverCount; r++) {
+    let x = Math.floor(rand() * COLS);
+    let width = 2 + rand() * 3;
+    for (let y = 0; y < ROWS; y++) {
+      x += (rand() - 0.5) * 6;
+      x = Math.max(0, Math.min(COLS - 1, x));
+      for (let dx = -width; dx <= width; dx++) {
+        let nx = Math.round(x + dx);
+        if (nx >= 0 && nx < COLS) {
+          let strength = 1 - Math.abs(dx) / width;
+          mask[y][nx] = Math.max(mask[y][nx], strength);
+        }
+      }
+    }
+  }
+  return mask;
+}
+
+function generateMountainMask() {
+  let mask = generateBaseNoise(COLS, ROWS);
+  mask = smoothNoise(mask, COLS, ROWS, 5);
+  return mask;
+}
+
+function regionGradient(x, y) {
+  let xr = x / COLS;
+  let yr = y / ROWS;
+  let baseDryness = 0.35 + Math.abs(xr - 0.5) * 0.25 + (1 - yr) * 0.15;
+  return baseDryness;
+}
+
+let baselineDesert = [];
+for (let y = 0; y < ROWS; y++) {
+  baselineDesert.push([]);
+  for (let x = 0; x < COLS; x++) {
+    let grad = regionGradient(x, y);
+    let n = noiseMap[y][x];
+    let riverResist = riverMask[y][x] * 0.35;
+    let mountainResist = mountainMask[y][x] > 0.6 ? (mountainMask[y][x] - 0.6) * 0.5 : 0;
+    let base = grad * 0.6 + n * 0.4 - riverResist - mountainResist;
+    baselineDesert[y].push(Math.max(0, Math.min(1, base * 0.5)));
+  }
+}
+
+function desertificationFactor(year, region) {
+  let t = year - 1975;
+  let factor;
+
+  if (region === 'central') {
+    if (year <= 1991) {
+      factor = (t / 16) * 0.4;
+    } else if (year <= 2005) {
+      let t2 = (year - 1991) / 14;
+      factor = 0.4 + t2 * 0.7;
+    } else {
+      let t3 = (year - 2005) / 30;
+      factor = 1.1 + t3 * 0.3;
+    }
+  } else if (region === 'loess' || region === 'mongolia') {
+    if (year <= 2000) {
+      factor = (t / 25) * 1.0;
+    } else if (year <= 2015) {
+      let t2 = (year - 2000) / 15;
+      factor = 1.0 - t2 * 0.3;
+    } else {
+      let t3 = (year - 2015) / 20;
+      factor = 0.7 + t3 * 0.35;
+    }
+  } else {
+    if (year <= 1991) {
+      factor = (t / 16) * 0.45;
+    } else if (year <= 2010) {
+      let t2 = (year - 1991) / 19;
+      factor = 0.45 + t2 * 0.55;
+    } else {
+      let t3 = (year - 2010) / 25;
+      factor = 1.0 + t3 * 0.35;
+    }
+  }
+  return Math.max(0, Math.min(1.6, factor));
+}
+
+function getRegionWeight(x, y, region) {
+  let xr = x / COLS, yr = y / ROWS;
+  if (region === 'all') return 1;
+  if (region === 'mongolia') {
+    return (yr < 0.55 && xr < 0.65) ? 1 : 0.15;
+  }
+  if (region === 'loess') {
+    return (xr > 0.55) ? 1 : 0.15;
+  }
+  if (region === 'central') {
+    return (xr < 0.4) ? 1 : 0.15;
+  }
+  return 1;
+}
+
+function getDesertValue(x, y, year, region) {
+  let f = desertificationFactor(year, region);
+  let weight = getRegionWeight(x, y, region);
+  let base = baselineDesert[y][x];
+  let noiseFactor = noiseMap[y][x];
+  let value = base + f * weight * (0.28 + noiseFactor * 0.45);
+  return Math.max(0, Math.min(1, value));
+}
+
+function colorForValue(v) {
+  const stops = [
+    {p:0,    c:[45,106,79]},
+    {p:0.28, c:[125,148,99]},
+    {p:0.55, c:[166,138,91]},
+    {p:0.8,  c:[201,166,107]},
+    {p:1,    c:[224,201,154]}
+  ];
+  for (let i = 0; i < stops.length - 1; i++) {
+    if (v >= stops[i].p && v <= stops[i+1].p) {
+      let ratio = (v - stops[i].p) / (stops[i+1].p - stops[i].p);
+      let c1 = stops[i].c, c2 = stops[i+1].c;
+      let r = Math.round(c1[0] + (c2[0]-c1[0])*ratio);
+      let g = Math.round(c1[1] + (c2[1]-c1[1])*ratio);
+      let b = Math.round(c1[2] + (c2[2]-c1[2])*ratio);
+      return `rgb(${r},${g},${b})`;
+    }
+  }
+  return 'rgb(224,201,154)';
+}
+
+// ===== 확대/축소 + 팬 (뷰포트를 실수 좌표로 관리) =====
+let viewX = 0, viewY = 0;        // 뷰포트 좌상단 (격자 좌표, 실수)
+let viewW = COLS, viewH = ROWS;  // 뷰포트 너비/높이 (격자 좌표, 실수)
+const MIN_VIEW = 8;   // 최대 확대 시 최소 뷰 크기
+const MAX_VIEW = COLS; // 최대 축소 시 뷰 크기(전체)
+
+function clampViewport() {
+  viewW = Math.max(MIN_VIEW, Math.min(MAX_VIEW, viewW));
+  viewH = viewW * (ROWS / COLS); // 비율 유지
+  if (viewX < 0) viewX = 0;
+  if (viewY < 0) viewY = 0;
+  if (viewX + viewW > COLS) viewX = COLS - viewW;
+  if (viewY + viewH > ROWS) viewY = ROWS - viewH;
+}
+
+function zoomAt(factor, centerGx, centerGy) {
+  // centerGx, centerGy: 확대 중심이 되는 격자 좌표
+  let newViewW = viewW / factor;
+  newViewW = Math.max(MIN_VIEW, Math.min(MAX_VIEW, newViewW));
+  let newViewH = newViewW * (ROWS / COLS);
+
+  // 중심 기준 비율 유지하며 새 좌상단 계산
+  let ratioX = (centerGx - viewX) / viewW;
+  let ratioY = (centerGy - viewY) / viewH;
+
+  viewW = newViewW;
+  viewH = newViewH;
+  viewX = centerGx - ratioX * viewW;
+  viewY = centerGy - ratioY * viewH;
+
+  clampViewport();
+  updateZoomDisplay();
+  render(currentYear());
+}
+
+function updateZoomDisplay() {
+  let zoomFactor = (COLS / viewW).toFixed(1);
+  zoomLevelDisplay.textContent = `배율: ${zoomFactor}x`;
+}
+
+function screenToGrid(px, py) {
+  let gx = viewX + (px / W) * viewW;
+  let gy = viewY + (py / H) * viewH;
+  return { gx, gy };
+}
+
+// 마우스 휠 줌
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * (W / rect.width);
+  const py = (e.clientY - rect.top) * (H / rect.height);
+  const { gx, gy } = screenToGrid(px, py);
+  const factor = e.deltaY < 0 ? 1.2 : 1/1.2;
+  zoomAt(factor, gx, gy);
+}, { passive: false });
+
+// 드래그 팬
+let isDragging = false;
+let dragStart = { x: 0, y: 0 };
+let viewStart = { x: 0, y: 0 };
+
+canvas.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  canvas.classList.add('dragging');
+  const rect = canvas.getBoundingClientRect();
+  dragStart.x = (e.clientX - rect.left) * (W / rect.width);
+  dragStart.y = (e.clientY - rect.top) * (H / rect.height);
+  viewStart.x = viewX;
+  viewStart.y = viewY;
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * (W / rect.width);
+  const py = (e.clientY - rect.top) * (H / rect.height);
+  const dx = (px - dragStart.x) / W * viewW;
+  const dy = (py - dragStart.y) / H * viewH;
+  viewX = viewStart.x - dx;
+  viewY = viewStart.y - dy;
+  clampViewport();
+  render(currentYear());
+});
+
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+  canvas.classList.remove('dragging');
+});
+
+// 버튼 줌
+document.getElementById('zoomInBtn').addEventListener('click', () => {
+  zoomAt(1.5, viewX + viewW/2, viewY + viewH/2);
+});
+document.getElementById('zoomOutBtn').addEventListener('click', () => {
+  zoomAt(1/1.5, viewX + viewW/2, viewY + viewH/2);
+});
+document.getElementById('zoomReset').addEventListener('click', () => {
+  viewX = 0; viewY = 0; viewW = COLS; viewH = ROWS;
+  updateZoomDisplay();
+  render(currentYear());
+});
+
+function currentYear() { return parseInt(yearSlider.value); }
+
+function drawMap(year) {
+  const region = regionSelect.value;
+  ctx.clearRect(0, 0, W, H);
+
+  const gx0 = Math.floor(viewX), gx1 = Math.ceil(viewX + viewW);
+  const gy0 = Math.floor(viewY), gy1 = Math.ceil(viewY + viewH);
+
+  const cellW = W / viewW;
+  const cellH = H / viewH;
+
+  for (let y = Math.max(0,gy0); y < Math.min(ROWS,gy1); y++) {
+    for (let x = Math.max(0,gx0); x < Math.min(COLS,gx1); x++) {
+      let v = getDesertValue(x, y, year, region);
+      ctx.fillStyle = colorForValue(v);
+      let dx = (x - viewX) * cellW;
+      let dy = (y - viewY) * cellH;
+      ctx.fillRect(dx, dy, cellW + 0.8, cellH + 0.8);
+    }
+  }
+
+  // 하천 하이라이트
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  for (let y = Math.max(0,gy0); y < Math.min(ROWS,gy1); y++) {
+    for (let x = Math.max(0,gx0); x < Math.min(COLS,gx1); x++) {
+      if (riverMask[y][x] > 0.55) {
+        ctx.fillStyle = '#5aa9c9';
+        let dx = (x - viewX) * cellW;
+        let dy = (y - viewY) * cellH;
+        ctx.fillRect(dx, dy, cellW + 0.8, cellH + 0.8);
+      }
+    }
+  }
+  ctx.restore();
+
+  // 텍스처 노이즈 (배율이 낮을 때만 - 확대시엔 생략해 더 선명하게)
+  if (viewW > COLS * 0.4) {
+    ctx.save();
+    ctx.globalAlpha = 0.05;
+    for (let i = 0; i < 900; i++) {
+      let px = Math.random() * W;
+      let py = Math.random() * H;
+      ctx.fillStyle = Math.random() > 0.5 ? '#fff' : '#000';
+      ctx.fillRect(px, py, 1.2, 1.2);
+    }
+    ctx.restore();
+  }
+
+  // 라벨 (전체 보기일 때만)
+  if (viewW > COLS * 0.9) {
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('중앙아시아', 10, 20);
+    ctx.fillText('몽골 고원', W/2 - 30, 20);
+    ctx.fillText('황토고원 / 내몽골', W - 130, 20);
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText(year, W - 90, H - 20);
+}
+
+let baselineAvg = null;
+let historyData = []; // { year, percent }
+
+function computeAverage(year, region) {
+  const region_ = region || regionSelect.value;
+  let sum = 0, count = 0;
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      let weight = getRegionWeight(x, y, region_);
+      if (weight > 0.5) {
+        sum += getDesertValue(x, y, year, region_);
+        count++;
+      }
+    }
+  }
+  return count > 0 ? sum / count : 0;
+}
+
+function regionAreaTotal(region) {
+  if (region === 'mongolia') return 1560000;
+  if (region === 'loess') return 640000;
+  if (region === 'central') return 2000000;
+  return 4200000;
+}
+
+function buildHistory() {
+  const region = regionSelect.value;
+  const sy = parseInt(startYearInput.value);
+  const ey = parseInt(endYearInput.value);
+  historyData = [];
+  for (let y = sy; y <= ey; y++) {
+    historyData.push({ year: y, percent: computeAverage(y, region) * 100 });
+  }
+}
+
+function drawGraph(year) {
+  gctx.clearRect(0, 0, GW, GH);
+
+  if (historyData.length === 0) return;
+
+  const padL = 45, padR = 20, padT = 15, padB = 30;
+  const plotW = GW - padL - padR;
+  const plotH = GH - padT - padB;
+
+  const sy = historyData[0].year;
+  const ey = historyData[historyData.length - 1].year;
+
+  let maxVal = Math.max(...historyData.map(d => d.percent), 10);
+  maxVal = Math.ceil(maxVal / 10) * 10;
+  if (maxVal < 20) maxVal = 20;
+
+  // 배경 격자선
+  gctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  gctx.fillStyle = 'rgba(255,255,255,0.4)';
+  gctx.font = '10px sans-serif';
+  const gridLines = 5;
+  for (let i = 0; i <= gridLines; i++) {
+    let val = (maxVal / gridLines) * i;
+    let py = padT + plotH - (val / maxVal) * plotH;
+    gctx.beginPath();
+    gctx.moveTo(padL, py);
+    gctx.lineTo(GW - padR, py);
+    gctx.stroke();
+    gctx.fillText(val.toFixed(0) + '%', 5, py + 3);
+  }
+
+  // x축 연도 라벨 (5~10개 정도만)
+  const yearSpan = ey - sy;
+  const step = Math.max(1, Math.ceil(yearSpan / 8));
+  for (let y = sy; y <= ey; y += step) {
+    let px = padL + ((y - sy) / (ey - sy || 1)) * plotW;
+    gctx.fillText(y, px - 10, GH - 10);
+  }
+
+  // 데이터 라인
+  gctx.beginPath();
+  gctx.strokeStyle = '#f4a261';
+  gctx.lineWidth = 2.5;
+  historyData.forEach((d, i) => {
+    let px = padL + ((d.year - sy) / (ey - sy || 1)) * plotW;
+    let py = padT + plotH - (d.percent / maxVal) * plotH;
+    if (i === 0) gctx.moveTo(px, py);
+    else gctx.lineTo(px, py);
+  });
+  gctx.stroke();
+
+  // 영역 채우기
+  gctx.lineTo(padL + plotW, padT + plotH);
+  gctx.lineTo(padL, padT + plotH);
+  gctx.closePath();
+  gctx.fillStyle = 'rgba(244,162,97,0.15)';
+  gctx.fill();
+
+  // 현재 연도 위치 표시
+  let curPx = padL + ((year - sy) / (ey - sy || 1)) * plotW;
+  gctx.beginPath();
+  gctx.strokeStyle = '#e76f51';
+  gctx.lineWidth = 1.5;
+  gctx.setLineDash([4,3]);
+  gctx.moveTo(curPx, padT);
+  gctx.lineTo(curPx, padT + plotH);
+  gctx.stroke();
+  gctx.setLineDash([]);
+
+  // 현재 지점 포인트
+  const curData = historyData.find(d => d.year === year);
+  if (curData) {
+    let py = padT + plotH - (curData.percent / maxVal) * plotH;
+    gctx.beginPath();
+    gctx.fillStyle = '#e76f51';
+    gctx.arc(curPx, py, 5, 0, Math.PI * 2);
+    gctx.fill();
+    gctx.strokeStyle = '#fff';
+    gctx.lineWidth = 1.5;
+    gctx.stroke();
+
+    gctx.fillStyle = '#fff';
+    gctx.font = 'bold 12px sans-serif';
+    gctx.fillText(curData.percent.toFixed(1) + '%', curPx + 8, py - 8);
+  }
+}
+
+function updateStats(year) {
+  const region = regionSelect.value;
+  let avg = computeAverage(year, region);
+  if (baselineAvg === null) {
+    baselineAvg = computeAverage(parseInt(startYearInput.value), region);
+  }
+  let percent = (avg * 100).toFixed(1);
+  let growth = baselineAvg > 0 ? (((avg - baselineAvg) / baselineAvg) * 100) : 0;
+
+  const totalArea = regionAreaTotal(region);
+  let estimatedArea = (avg * totalArea / 10000).toFixed(1);
+
+  desertPercent.textContent = percent + '%';
+  progressBar.style.width = percent + '%';
+  expandRate.textContent = (growth >= 0 ? '+' : '') + growth.toFixed(1) + '%';
+  expandRate.style.color = growth > 0 ? '#e76f51' : '#74c69d';
+  areaEstimate.textContent = estimatedArea + ' 만km²';
+
+  let info = '';
+  if (region === 'central') {
+    if (year <= 1991) info = `${year}년: 소련 체제하 관개농업 확대기. 아랄해 유역 수자원 스트레스가 서서히 누적되고 있습니다.`;
+    else if (year <= 2005) info = `${year}년: 소련 붕괴 이후 관개시스템 관리 붕괴, 아랄해 급속 축소와 주변 사막화가 심화되었습니다.`;
+    else info = `${year}년: 기후변화로 인한 가뭄 빈발과 과도한 방목으로 사막화가 지속되고 있습니다.`;
+  } else if (region === 'loess' || region === 'mongolia') {
+    if (year <= 2000) info = `${year}년: 급격한 인구증가와 과잉방목·개간으로 토양 침식과 사막화가 확대되었습니다.`;
+    else if (year <= 2015) info = `${year}년: 중국의 '삼북방호림(녹색장성)' 조림 사업으로 일부 지역 사막화가 완화되었습니다.`;
+    else info = `${year}년: 조림 효과가 있으나 기후변화로 인한 가뭄 빈발로 재사막화 압력이 커지고 있습니다.`;
+  } else {
+    if (year <= 1991) info = `${year}년: 아시아 건조지대 전반에서 방목 확대와 개간이 서서히 진행 중입니다.`;
+    else if (year <= 2010) info = `${year}년: 구소련 붕괴 및 중국 개간 확대로 사막화가 가속화된 시기입니다.`;
+    else info = `${year}년: 조림사업 등 복원 노력과 기후변화 악화가 동시에 작용하는 시기입니다.`;
+  }
+  infoBox.textContent = info;
+}
+
+function render(year) {
+  drawMap(year);
+  updateStats(year);
+  drawGraph(year);
+}
+
+function refreshRange() {
+  let sy = parseInt(startYearInput.value);
+  let ey = parseInt(endYearInput.value);
+  if (sy >= ey) { ey = sy + 1; endYearInput.value = ey; }
+  yearSlider.min = sy;
+  yearSlider.max = ey;
+  yearSlider.value = sy;
+  yearDisplay.textContent = sy;
+  baselineAvg = null;
+  buildHistory();
+  render(sy);
+}
+
+startYearInput.addEventListener('change', refreshRange);
+endYearInput.addEventListener('change', refreshRange);
+
+yearSlider.addEventListener('input', () => {
+  let year = parseInt(yearSlider.value);
+  yearDisplay.textContent = year;
+  render(year);
+});
+
+regionSelect.addEventListener('change', () => {
+  const labels = {
+    all: '전체',
+    mongolia: '몽골고원',
+    loess: '황토고원',
+    central: '중앙아시아'
+  };
+  regionTag.textContent = labels[regionSelect.value];
+  baselineAvg = null;
+  buildHistory();
+  render(currentYear());
+});
+
+let playing = false;
+let playInterval = null;
+
+playBtn.addEventListener('click', () => {
+  if (playing) {
+    clearInterval(playInterval);
+    playing = false;
+    playBtn.textContent = '▶ 애니메이션 재생';
+    return;
+  }
+  playing = true;
+  playBtn.textContent = '⏸ 일시정지';
+  let year = parseInt(startYearInput.value);
+  yearSlider.value = year;
+  playInterval = setInterval(() => {
+    year++;
+    if (year > parseInt(endYearInput.value)) {
+      clearInterval(playInterval);
+      playing = false;
+      playBtn.textContent = '▶ 애니메이션 재생';
+      return;
+    }
+    yearSlider.value = year;
+    yearDisplay.textContent = year;
+    render(year);
+  }, 150);
+});
+
+// 초기화
+updateZoomDisplay();
+refreshRange();
+
+
+							</script>
+                        </body>
+                        </html>
+                    
